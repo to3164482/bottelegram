@@ -28,4 +28,5 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.telegram_live
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          APP1_API_KEY: ${{ secrets.APP1_API_KEY }}
         run: timeout --preserve-status --signal=INT --kill-after=15s 10m python bot.py
