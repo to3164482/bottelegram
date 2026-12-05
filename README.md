@@ -1,1 +1,10 @@
 # bottelegram
+# Bot Telegram minh họa
+
+Workflow **Chạy thử bot Telegram** tự kiểm tra hai mẫu PNG khi có push.
+Để nhận lệnh từ Telegram, thêm Actions secret `TELEGRAM_BOT_TOKEN`
+trong Settings → Secrets and variables → Actions. Sau đó chạy workflow
+thủ công với tùy chọn thử với Telegram. Bot nhận lệnh tối đa 10 phút.
+
+Trong chat với bot, gửi `/start`, `/mau` hoặc `/demo transfer 500000`.
+Ảnh gửi trong chat được đánh dấu MINH HOA và dùng dữ liệu giả lập.
