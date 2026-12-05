@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from io import BytesIO
 
@@ -9,6 +10,9 @@ TEMPLATES = {
     "transfer": ("CHUYEN KHOAN GIA LAP", 1),
     "balance": ("SO DU GIA LAP", 0),
 }
+
+COMMAND_TEMPLATES = {"ck": "transfer", "sodu": "balance"}
+AMOUNT_PATTERN = re.compile(r"(?:[0-9]{1,13}|[0-9]{1,3}(?:\.[0-9]{3}){1,4})")
 
 
 def make_preview(kind, amount):
@@ -29,26 +33,32 @@ def make_preview(kind, amount):
 
 async def help_message(update, context):
     await update.effective_message.reply_text(
-        "/demo transfer 500000 — Chuyển khoản giả lập\n"
-        "/demo balance 1250000 — Số dư giả lập"
+        "/ck 10.000.000 — Chuyển khoản giả lập\n"
+        "/sodu 10.000.000 — Số dư giả lập"
     )
 
 
 async def demo(update, context):
+    message = update.effective_message
+    command = message.text.split(maxsplit=1)[0][1:].split("@", 1)[0].lower()
     args = context.args
-    if len(args) != 2 or args[0] not in TEMPLATES:
+    if command in COMMAND_TEMPLATES and len(args) == 1:
+        kind, raw_amount = COMMAND_TEMPLATES[command], args[0]
+    elif command == "demo" and len(args) == 2 and args[0] in TEMPLATES:
+        kind, raw_amount = args
+    else:
         await help_message(update, context)
         return
-    kind, raw_amount = args
-    if not (raw_amount.isascii() and raw_amount.isdigit() and len(raw_amount) <= 13):
-        await update.effective_message.reply_text("Nhập số nguyên, ví dụ 500000.")
+
+    if not AMOUNT_PATTERN.fullmatch(raw_amount):
+        await message.reply_text("Nhập số nguyên, ví dụ 10000000 hoặc 10.000.000.")
         return
-    amount = int(raw_amount)
+    amount = int(raw_amount.replace(".", ""))
     if not TEMPLATES[kind][1] <= amount <= 10**12:
-        await update.effective_message.reply_text("Số tiền ngoài phạm vi của mẫu.")
+        await message.reply_text("Số tiền ngoài phạm vi của mẫu.")
         return
     with make_preview(kind, amount) as photo:
-        await update.effective_message.reply_photo(photo, caption="MINH HỌA · Dữ liệu giả lập")
+        await message.reply_photo(photo, caption="MINH HỌA · Dữ liệu giả lập")
 
 
 def main():
@@ -65,7 +75,7 @@ def main():
         raise SystemExit("Thiếu biến môi trường TELEGRAM_BOT_TOKEN")
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler(["start", "mau"], help_message))
-    app.add_handler(CommandHandler("demo", demo))
+    app.add_handler(CommandHandler(["demo", *COMMAND_TEMPLATES], demo))
     app.run_polling()
 
 
