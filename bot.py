@@ -6,6 +6,8 @@ from io import BytesIO
 from PIL import Image, ImageDraw, ImageFont
 from telegram.ext import Application, CommandHandler
 
+import app1
+
 TEMPLATES = {
     "transfer": ("CHUYEN KHOAN GIA LAP", 1),
     "balance": ("SO DU GIA LAP", 0),
@@ -34,7 +36,8 @@ def make_preview(kind, amount):
 async def help_message(update, context):
     await update.effective_message.reply_text(
         "/ck 10.000.000 — Chuyển khoản giả lập\n"
-        "/sodu 10.000.000 — Số dư giả lập"
+        "/sodu 10.000.000 — Số dư giả lập\n"
+        "/app1mau transfer — Xem mẫu App1"
     )
 
 
@@ -76,6 +79,7 @@ def main():
     app = Application.builder().token(token).build()
     app.add_handler(CommandHandler(["start", "mau"], help_message))
     app.add_handler(CommandHandler(["demo", *COMMAND_TEMPLATES], demo))
+    app1.register(app)
     app.run_polling()
 
 
